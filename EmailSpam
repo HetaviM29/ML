@@ -1,0 +1,78 @@
+
+# Email Spam Detection using KNN and SVM
+
+# Step 1: Import libraries
+import pandas as pd
+import numpy as np
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import classification_report
+from sklearn.metrics import confusion_matrix
+
+# Step 2: Load dataset
+data = pd.read_csv("emails.csv")
+
+print("Dataset:")
+print(data.head())
+
+# Step 3: Check missing values
+print("Missing values:")
+print(data.isnull().sum().sum())
+
+# Remove unnecessary column if present
+if 'Email No.' in data.columns:
+    data = data.drop('Email No.', axis=1)
+
+# Step 4: Separate features and target
+X = data.drop('Prediction', axis=1)
+y = data['Prediction']
+
+# Step 5: Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# Step 6: Feature scaling
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Step 7: KNN Classification
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+
+knn_pred = knn.predict(X_test)
+
+# Step 8: SVM Classification
+svm = SVC(kernel='linear')
+svm.fit(X_train, y_train)
+
+svm_pred = svm.predict(X_test)
+
+# Step 9: Evaluate KNN
+print("\n--- KNN Results ---")
+print("Accuracy:", accuracy_score(y_test, knn_pred))
+print(classification_report(y_test, knn_pred))
+
+# Step 10: Evaluate SVM
+print("\n--- SVM Results ---")
+print("Accuracy:", accuracy_score(y_test, svm_pred))
+print(classification_report(y_test, svm_pred))
+
+# Step 11: Confusion Matrix
+print("\nKNN Confusion Matrix:")
+print(confusion_matrix(y_test, knn_pred))
+
+print("\nSVM Confusion Matrix:")
+print(confusion_matrix(y_test, svm_pred))
+
+# Step 12: Compare models
+print("\n--- Model Comparison ---")
+print("KNN Accuracy:", accuracy_score(y_test, knn_pred))
+print("SVM Accuracy:", accuracy_score(y_test, svm_pred))
