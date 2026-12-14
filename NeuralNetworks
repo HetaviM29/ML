@@ -1,0 +1,88 @@
+
+# Bank Customer Churn Prediction using ANN
+
+# Step 1: Import libraries
+import pandas as pd
+import numpy as np
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Dropout
+from tensorflow.keras.callbacks import EarlyStopping
+
+# Step 2: Read dataset
+data = pd.read_csv("Churn_Modelling.csv")
+
+print(data.head())
+
+# Step 3: Remove unnecessary columns
+data = data.drop(['RowNumber', 'CustomerId', 'Surname'], axis=1)
+
+# Step 4: Convert categorical data into numerical data
+data = pd.get_dummies(data, columns=['Geography', 'Gender'], drop_first=True)
+
+# Step 5: Separate features and target
+X = data.drop('Exited', axis=1)
+y = data['Exited']
+
+# Step 6: Split dataset into training and testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# Step 7: Normalize the data
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Step 8: Build Neural Network model
+model = Sequential()
+
+model.add(Dense(16, activation='relu', input_shape=(X_train.shape[1],)))
+model.add(Dropout(0.2))
+model.add(Dense(8, activation='relu'))
+model.add(Dense(1, activation='sigmoid'))
+
+# Step 9: Compile the model
+model.compile(
+    optimizer='adam',
+    loss='binary_crossentropy',
+    metrics=['accuracy']
+)
+
+# Step 10: Early stopping (model improvement)
+early_stop = EarlyStopping(
+    monitor='val_loss',
+    patience=5,
+    restore_best_weights=True
+)
+
+# Step 11: Train the model
+model.fit(
+    X_train, y_train,
+    epochs=50,
+    batch_size=32,
+    validation_split=0.2,
+    callbacks=[early_stop],
+    verbose=1
+)
+
+# Step 12: Predict on test data
+y_pred = model.predict(X_test)
+
+y_pred = (y_pred > 0.5).astype(int)
+
+# Step 13: Calculate accuracy
+accuracy = accuracy_score(y_test, y_pred)
+
+print("\nAccuracy:", accuracy)
+
+# Step 14: Confusion Matrix
+cm = confusion_matrix(y_test, y_pred)
+
+print("\nConfusion Matrix:")
+print(cm)
