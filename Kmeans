@@ -1,0 +1,70 @@
+
+# K-Means and Hierarchical Clustering on Sales Dataset
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, AgglomerativeClustering
+
+# Step 1: Load the dataset
+data = pd.read_csv("sales_data_sample.csv", encoding="unicode_escape")
+
+print(data.head())
+
+# Step 2: Select numerical columns
+X = data[["QUANTITYORDERED", "PRICEEACH", "SALES"]]
+
+# Step 3: Scale the data
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Step 4: Find the optimal number of clusters using Elbow Method
+wcss = []
+
+for i in range(1, 11):
+    kmeans = KMeans(n_clusters=i, random_state=42, n_init=10)
+    kmeans.fit(X_scaled)
+    wcss.append(kmeans.inertia_)
+
+# Plot the Elbow graph
+plt.plot(range(1, 11), wcss, marker='o')
+plt.title("Elbow Method")
+plt.xlabel("Number of Clusters (K)")
+plt.ylabel("WCSS")
+plt.show()
+
+# Step 5: Choose K by observing the elbow graph
+k = 3
+
+# Step 6: Apply K-Means clustering
+kmeans = KMeans(n_clusters=k, random_state=42, n_init=10)
+data["KMeans_Cluster"] = kmeans.fit_predict(X_scaled)
+
+print("\nK-Means Cluster Results:")
+print(data[["SALES", "KMeans_Cluster"]].head())
+
+# Step 7: Apply Hierarchical Clustering
+hc = AgglomerativeClustering(n_clusters=k, linkage="ward")
+data["Hierarchical_Cluster"] = hc.fit_predict(X_scaled)
+
+print("\nHierarchical Cluster Results:")
+print(data[["SALES", "Hierarchical_Cluster"]].head())
+
+# Step 8: Visualize K-Means clusters
+plt.scatter(X_scaled[:, 0], X_scaled[:, 2],
+            c=data["KMeans_Cluster"], cmap="rainbow")
+
+plt.title("K-Means Clustering")
+plt.xlabel("Quantity Ordered (Scaled)")
+plt.ylabel("Sales (Scaled)")
+plt.show()
+
+# Step 9: Visualize Hierarchical clusters
+plt.scatter(X_scaled[:, 0], X_scaled[:, 2],
+            c=data["Hierarchical_Cluster"], cmap="rainbow")
+
+plt.title("Hierarchical Clustering")
+plt.xlabel("Quantity Ordered (Scaled)")
+plt.ylabel("Sales (Scaled)")
+plt.show()
